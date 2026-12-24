@@ -14,6 +14,7 @@ parametre ve ~8 GB VRAM istiyor (`src/turkish_tts/_vendor/voxcpm/README.upstream
 | `src/turkish_tts/__init__.py` | Genel yüzey: `TurkishTTS` (`stream`, `synthesize`, `save`, `finetune`) |
 | `src/turkish_tts/settings.py` | Ayarlar. `TTS_<BOLUM>_<ALAN>` env > JSON dosya > varsayılan |
 | `src/turkish_tts/engine.py` | GPU havuzu (`VoxCPMPool`), `acquire()` ile kiralama |
+| `src/turkish_tts/text.py` | Sayı, tutar, tarih, saat ve kısaltmaları okunduğu gibi yazar (`normalize`) |
 | `src/turkish_tts/finetune.py` | LoRA ince ayarı sarmalayıcısı |
 | `src/turkish_tts/weights.py` | Ağırlık indirme |
 | `src/turkish_tts/api/` | FastAPI uygulaması ve rotalar |
@@ -27,7 +28,7 @@ parametre ve ~8 GB VRAM istiyor (`src/turkish_tts/_vendor/voxcpm/README.upstream
 ```
 rota → VoxCPMPool.acquire()        # havuzdan bir GPU modeli kirala (timeout'lu)
      → synthesize_stream(model, text)
-     → sentence_source(text)       # TextBuffer ile cümlelere böl
+     → sentence_source(text)       # yazıya çevir, cümlelere böl
      → VoxCPM.generate_stream_from_text_source()
      → AudioChunk akışı (PCM16-LE, 48 kHz)
 ```
