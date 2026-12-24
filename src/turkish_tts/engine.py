@@ -16,6 +16,7 @@ from ._vendor.voxcpm.streaming import AudioChunk
 
 from .logger import get_logger
 from .settings import settings
+from .text import normalize
 from .voices import Voice
 
 logger = get_logger()
@@ -117,14 +118,14 @@ def sample_rate_of(model: VoxCPM) -> int:
 
 
 def sentence_source(text: str) -> StreamingTextSource:
-    """Wraps a complete text in the sentence-splitting source the model consumes."""
+    """Spells a complete text out and wraps it in the sentence-splitting source the model consumes."""
     buffer = TextBuffer(
         sentence_delimiters=settings.text_processing.sentence_delimiters,
         flush_timeout_ms=settings.text_processing.flush_timeout_ms,
         min_chars=settings.text_processing.min_chars,
     )
     source = StreamingTextSource(buffer)
-    source.push_text(text)
+    source.push_text(normalize(text))
     source.finish()
     return source
 

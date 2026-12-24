@@ -248,7 +248,7 @@ veriden ve hangi ayarlarla üretildiğini kaydeden `finetune_manifest.json` yaz�
 
 ```
 istek -> VoxCPMPool.acquire()              GPU başına bir model örneği, timeout'lu kiralama
-      -> sentence_source(text)             TextBuffer ile cümlelere bölme
+      -> sentence_source(text)             sayı ve kısaltmaları yazıya çevirme, cümlelere bölme
       -> generate_stream_from_text_source  cümle cümle üretim
       -> AudioChunk akışı                  PCM16-LE, 48 kHz
 ```
@@ -281,9 +281,10 @@ fark `--compare` ile görülebilir (TTFB −%88, RTF −%50).
   upstream'in işaret ettiği vLLM-Omni / Nano-vLLM runtime'ları değerlendirilmeli.
 - **Kimlik doğrulama yok.** Servisi doğrudan internete açmayın; önüne bir ağ geçidi koyun.
 - **Kuantizasyon yok.** GGUF/ONNX varyantları yalnızca harici projelerde mevcut.
-- **Cümle bölme uç durumu:** bölme deseni metin sonunu da eşleştirdiği için token token
-  besleme yapıldığında `"Prof. Dr."` gibi kısaltmalar yanlış bölünebilir. Metni tek
-  seferde verdiğinizde sorun çıkmaz.
+- **Metin okuma:** tutar, yüzde, tarih, saat, sıra sayısı ve yaygın kısaltmalar yazıya
+  çevrilir (`src/turkish_tts/text.py`). Roma rakamları ve ölçü birimleri çevrilmez.
+  Listede olmayan bir kısaltmanın noktası cümle sonu sayılır; aynısı büyük harfli ve
+  listede olmayan bir kelimeden önceki sıra sayısı (`3. Selim`) için de geçerlidir.
 
 ## Katkı
 

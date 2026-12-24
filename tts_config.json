@@ -13,7 +13,7 @@
     "lookbehind_mode": "anchor"
   },
   "text_processing": {
-    "sentence_delimiters": ".?!…,;\n",
+    "sentence_delimiters": ".?!…\n",
     "flush_timeout_ms": 500.0,
     "min_chars": 30
   },

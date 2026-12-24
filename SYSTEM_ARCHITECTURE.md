@@ -9,6 +9,7 @@ protokol için [API_INTEGRATION_GUIDE.md](API_INTEGRATION_GUIDE.md).
 turkish_tts/
   __init__.py     TurkishTTS: senkron kütüphane yüzeyi
   engine.py       VoxCPMPool: GPU başına bir model örneği
+  text.py         sayı, tutar, tarih ve kısaltmaları okunduğu gibi yazar
   settings.py     env > JSON > varsayılan
   finetune.py     LoRA ince ayarı sarmalayıcısı
   api/            FastAPI: HTTP ve WebSocket rotaları
@@ -24,7 +25,7 @@ adaptör yüklenmez.
 ```
 istek
   -> VoxCPMPool.acquire()                  havuzdan model kirala (timeout'lu)
-  -> sentence_source(text)                 TextBuffer ile cümlelere böl
+  -> sentence_source(text)                 sayı ve kısaltmaları yazıya çevir, cümlelere böl
   -> generate_stream_from_text_source()    cümle cümle otoregresif üretim
   -> AudioVAE streaming decode             16 kHz latent -> 48 kHz ses
   -> AudioChunk                            PCM16-LE parçaları
@@ -122,5 +123,4 @@ checkpoint'i için hiç örneklenmiyor. Silinmeleri `torchaudio` bağımlılığ
 - **Kimlik doğrulama ve hız sınırlaması.** Servisin önüne bir ağ geçidi konulmalı.
 - **Ses klonlama yüzeyi.** Model destekliyor, API bir `voice` parametresi sunmuyor.
 - **Kuantizasyon.** GGUF/ONNX varyantları yalnızca harici projelerde var.
-- **Metin normalizasyonu.** Sayı ve kısaltma açma varsayılan olarak kapalı.
 - **Çalışma anında yapılandırma yenileme.** Ayarlar import anında okunur.
