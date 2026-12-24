@@ -10,8 +10,10 @@ from turkish_tts.api.app import app
 from turkish_tts.settings import Settings, load_settings
 
 REPO = Path(__file__).resolve().parents[1]
+READMES = ["README.md", "README.tr.md"]
+BLOB = "https://github.com/Boran-Sert/Turkish-TTS/blob/main/"
 DOCS = [
-    "README.md",
+    *READMES,
     "API_INTEGRATION_GUIDE.md",
     "SYSTEM_ARCHITECTURE.md",
     "CONTRIBUTING.md",
@@ -60,7 +62,8 @@ def served_paths() -> set:
 def test_relative_links_resolve(name):
     """Every relative link in the docs points at a file that exists."""
     missing = []
-    for target in LINK.findall(doc_text(name)):
+    for link in LINK.findall(doc_text(name)):
+        target = link.removeprefix(BLOB)
         if target.startswith(("http://", "https://", "#", "mailto:")):
             continue
         path = REPO / target.split("#")[0]
@@ -88,23 +91,25 @@ def shipped_settings(monkeypatch) -> dict:
     return load_settings().model_dump()
 
 
-def test_documented_config_keys_exist():
+@pytest.mark.parametrize("name", READMES)
+def test_documented_config_keys_exist(name):
     """Each config key in the README table exists on the settings model."""
     defaults = Settings().model_dump()
     unknown = []
-    for key, _ in CONFIG_ROW.findall(doc_text("README.md")):
+    for key, _ in CONFIG_ROW.findall(doc_text(name)):
         section, field = key.split(".")
         if section not in defaults or field not in defaults[section]:
             unknown.append(key)
 
-    assert not unknown, f"README'de olup ayarlarda olmayan anahtarlar: {unknown}"
+    assert not unknown, f"{name} içinde olup ayarlarda olmayan anahtarlar: {unknown}"
 
 
-def test_documented_config_defaults_match(monkeypatch):
+@pytest.mark.parametrize("name", READMES)
+def test_documented_config_defaults_match(name, monkeypatch):
     """Each documented value equals what the shipped config actually produces."""
     defaults = shipped_settings(monkeypatch)
-    rows = CONFIG_ROW.findall(doc_text("README.md"))
-    assert rows, "README'de yapılandırma tablosu bulunamadı"
+    rows = CONFIG_ROW.findall(doc_text(name))
+    assert rows, f"{name} içinde yapılandırma tablosu bulunamadı"
 
     wrong = []
     for key, documented in rows:
@@ -132,9 +137,10 @@ def test_documented_endpoints_exist():
     assert not missing, f"Belgelenip sunulmayan yollar: {missing}"
 
 
-def test_readme_documents_every_route():
+@pytest.mark.parametrize("name", READMES)
+def test_readme_documents_every_route(name):
     """Every public route is mentioned in the README."""
-    readme = doc_text("README.md")
+    readme = doc_text(name)
     public = {
         path
         for path in served_paths()
@@ -142,7 +148,7 @@ def test_readme_documents_every_route():
     }
     undocumented = [path for path in public if f"`{path}`" not in readme and path not in readme]
 
-    assert not undocumented, f"README'de geçmeyen rotalar: {sorted(undocumented)}"
+    assert not undocumented, f"{name} içinde geçmeyen rotalar: {sorted(undocumented)}"
 
 
 WRONG_RATE = re.compile(r"sample_rate[\"']?\s*[:=]\s*24000")

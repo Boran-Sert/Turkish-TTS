@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Turkish TTS" width="820">
+  <img src="https://raw.githubusercontent.com/Boran-Sert/Turkish-TTS/main/assets/banner.svg" alt="Turkish TTS" width="820">
 </p>
 
 <p align="center">
@@ -7,154 +7,214 @@
   <a href="https://pepy.tech/projects/turkish-tts"><img alt="PyPI Downloads" src="https://static.pepy.tech/personalized-badge/turkish-tts?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-3b82f6">
   <a href="https://github.com/Boran-Sert/Turkish-TTS/actions/workflows/release.yml"><img alt="CI" src="https://github.com/Boran-Sert/Turkish-TTS/actions/workflows/release.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="Lisans" src="https://img.shields.io/badge/lisans-Apache--2.0-22d3ee"></a>
+  <a href="https://github.com/Boran-Sert/Turkish-TTS/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-22d3ee"></a>
 </p>
 
-Türkçe metin-konuşma. Trendyol'un [VoxCPM2](https://github.com/OpenBMB/VoxCPM) üzerine ince
-ayarladığı ağırlıkları üç şekilde sunar:
+<p align="center"><b>English</b> | <a href="https://github.com/Boran-Sert/Turkish-TTS/blob/main/README.tr.md">Türkçe</a></p>
 
-- **Kütüphane:** `TurkishTTS().save("Merhaba dünya.", "out.wav")`
-- **Servis:** HTTP ve WebSocket, cümle cümle akan 48 kHz PCM16 ses
-- **İnce ayar:** kendi veri setinizle LoRA eğitimi, tek fonksiyon çağrısıyla
+Turkish text-to-speech with Trendyol's fine-tuned [VoxCPM2](https://github.com/OpenBMB/VoxCPM)
+weights: a Python library, a streaming HTTP/WebSocket server, and LoRA fine-tuning.
 
-Çıktı tek kanal, 16 bit, **48 kHz**.
+**First audio in 341 ms on an RTX 4060 Laptop** (p50, single request) · 48 kHz output · Apache-2.0
 
-## Gereksinimler
+<table>
+<tr>
+<td width="50%">
 
-| Gereksinim | Değer |
+**Plain sentence**
+
+https://github.com/user-attachments/assets/463a4fbb-2686-41eb-a025-70f43d07d2b8
+
+</td>
+<td width="50%">
+
+**Question**
+
+https://github.com/user-attachments/assets/e097e137-7a06-4996-9637-97b1cc646330
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+**Numbers and date**
+
+https://github.com/user-attachments/assets/4e509289-a5d5-477f-a495-447e88213162
+
+</td>
+<td width="50%">
+
+**Voice cloning***
+
+https://github.com/user-attachments/assets/2f586461-df21-4513-a9a4-8e294d085a94
+
+</td>
+</tr>
+</table>
+
+<sub>* Made from a 4-second recording in continuation mode, which <code>tts.clone()</code> does not
+expose yet: <a href="https://github.com/Boran-Sert/Turkish-TTS/issues/3">#3</a>.</sub>
+
+```bash
+uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
+uv pip install turkish-tts
+turkish-tts-fetch    # weights, ~5 GB, once
+```
+
+```python
+from turkish_tts import TurkishTTS
+
+TurkishTTS().save("Merhaba dünya.", "out.wav")
+```
+
+## Requirements
+
+| Requirement | Value |
 |---|---|
 | Python | 3.10+ |
-| GPU | CUDA zorunlu. Model 2B parametre, upstream ~8 GB VRAM bildiriyor |
-| Disk | Ağırlıklar için ~5 GB (Hugging Face önbelleğine iner) |
+| GPU | CUDA is required. The model has 2B parameters; upstream reports ~8 GB VRAM |
+| Disk | ~5 GB for the weights (stored in the Hugging Face cache) |
 
-Servis GPU'suz açılmaz; `turkish-tts-server` net bir hata verip durur.
+The server does not start without a GPU; `turkish-tts-server` stops with a clear error.
 
-Ölçülen değerler (RTX 4060 Laptop, tek model, `benchmarks/baseline.json`):
+Measured on an RTX 4060 Laptop with one model (`benchmarks/baseline.json`):
 
-| | eşzaman 1 | eşzaman 2 |
+| | concurrency 1 | concurrency 2 |
 |---|---|---|
-| İlk sese kadar (TTFB p50) | 341 ms | 4829 ms |
+| Time to first audio (TTFB p50) | 341 ms | 4829 ms |
 | RTF p50 | 1.045 | 1.809 |
-| Verim (ses sn / duvar sn) | 0.96 | 1.01 |
+| Throughput (audio s / wall s) | 0.96 | 1.01 |
 
-Yükleme 14-20 s, üretim tepesinde ~5.7 GB VRAM. Eşzamanlı istek kapasitesi model örneği
-sayısıyla sınırlı: ikinci istemci birincinin bitmesini bekler, bu yüzden p95 fırlar.
-Upstream RTX 4090 için RTF ~0.30, hızlandırılmış runtime'larla ~0.13 bildiriyor
-([karşılaştırma tablosu](src/turkish_tts/_vendor/voxcpm/README.upstream.md)). Kendi
-donanımınızdaki değeri `benchmarks/bench.py` ile ölçün.
+An RTF above 1 means generation is slightly slower than real time on this laptop. Loading takes
+14-20 s and generation peaks at ~5.7 GB VRAM. Concurrency is limited by the number of model
+instances: a second client waits for the first to finish, which is why p95 jumps.
+Upstream reports an RTF of ~0.30 on an RTX 4090, and ~0.13 with accelerated runtimes
+([comparison table](https://github.com/Boran-Sert/Turkish-TTS/blob/main/src/turkish_tts/_vendor/voxcpm/README.upstream.md)). Measure your own
+hardware with `benchmarks/bench.py`.
 
-## Kurulum
+## Install from source
 
 ```bash
 git clone https://github.com/Boran-Sert/Turkish-TTS.git
 cd Turkish-TTS
 
-# CUDA'lı torch (varsayılan pip Windows'ta CPU tekerleğini çeker)
+# CUDA build of torch (on Windows, plain pip installs the CPU wheel)
 uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
 
-uv pip install -e .                 # yalnızca çıkarım
-uv pip install -e ".[finetune]"     # ince ayar da gerekiyorsa
+uv pip install -e .                 # inference only
+uv pip install -e ".[finetune]"     # if you also need fine-tuning
 
-turkish-tts-fetch                   # ağırlıkları indir (~5 GB, bir kez)
+export TTS_MODEL_MODEL_PATH=Trendyol/Trendyol-TTS
+turkish-tts-fetch                   # download the weights (~5 GB, once)
 ```
 
-`uv` yerine `pip` de çalışır; komutlardan `uv ` önekini kaldırın.
+The repo's `tts_config.json` points at the local `./Trendyol-TTS` directory, which does not
+contain the weights. Keep the variable above set when you run the server or the library too.
+In PowerShell: `$env:TTS_MODEL_MODEL_PATH = "Trendyol/Trendyol-TTS"`.
+
+`pip` works as well; drop the `uv ` prefix from the commands.
 
 ### Docker
+
+From a clone of the repo:
 
 ```bash
 docker compose -f docker/compose.yaml up
 ```
 
-Ağırlıklar `hf-cache` volume'una iner, konteyner yeniden kurulsa da tekrar inmez. GPU
-geçişi compose dosyasında tanımlı; ayarları `environment` altından verin.
+The weights go to the `hf-cache` volume, so rebuilding the container does not download them
+again. GPU access is defined in the compose file; put settings under `environment`.
 
-## Kütüphane olarak
+## Use as a library
 
 ```python
 from turkish_tts import TurkishTTS
 
 tts = TurkishTTS()
 
-tts.save("Merhaba, bugün nasılsınız?", "out.wav")       # WAV dosyası
-pcm = tts.synthesize("Siparişiniz kargoya verildi.")     # ham PCM16-LE bytes
+tts.save("Merhaba, bugün nasılsınız?", "out.wav")       # WAV file
+pcm = tts.synthesize("Siparişiniz kargoya verildi.")     # raw PCM16-LE bytes
 
-for chunk in tts.stream("Uzun bir metin. İkinci cümle."):  # cümle cümle akış
-    hoparlore_yaz(chunk)
+for chunk in tts.stream("Uzun bir metin. İkinci cümle."):  # sentence by sentence
+    play(chunk)
 
 print(tts.sample_rate)   # 48000
-print(tts.info())        # yüklenen model, cihaz, etkin ayarlar
+print(tts.info())        # loaded model, device, active settings
 ```
 
-Tamamı:
+The full API:
 
-| Çağrı | Ne yapar |
+| Call | What it does |
 |---|---|
-| `tts.synthesize(text, voice=None)` | Ham PCM16-LE bayt döner |
-| `tts.save(text, path, voice=None)` | WAV dosyası yazar |
-| `tts.stream(text, voice=None)` | Cümle cümle PCM16 parçaları üretir |
-| `tts.clone(text, reference)` | Metni referans kaydın sesiyle söyler |
-| `tts.clone_to_file(text, reference, path)` | Aynısı, WAV'a yazar |
-| `TurkishTTS.list_voices()` | Klonlanabilir sesleri listeler |
-| `TurkishTTS.get_voice(name)` | Tek bir sesi getirir |
-| `TurkishTTS.voices_directory()` | Seslerin okunduğu dizin |
-| `TurkishTTS.finetune(dataset, out)` | LoRA ince ayarı başlatır |
-| `TurkishTTS.check_dataset(dataset)` | Veri setini doğrular |
-| `TurkishTTS.settings()` | Etkin ayarları döner |
-| `TurkishTTS.reload_settings()` | Ayarları yeniden okur |
-| `tts.info()` | Yüklenen model ve etkin ayarlar |
+| `tts.synthesize(text, voice=None)` | Returns raw PCM16-LE bytes |
+| `tts.save(text, path, voice=None)` | Writes a WAV file |
+| `tts.stream(text, voice=None)` | Yields PCM16 chunks sentence by sentence |
+| `tts.clone(text, reference)` | Speaks the text in the voice of a reference recording |
+| `tts.clone_to_file(text, reference, path)` | Same, written to a WAV file |
+| `TurkishTTS.list_voices()` | Lists the voices available for cloning |
+| `TurkishTTS.get_voice(name)` | Returns one voice |
+| `TurkishTTS.voices_directory()` | Directory the voices are read from |
+| `TurkishTTS.finetune(dataset, out)` | Starts LoRA fine-tuning |
+| `TurkishTTS.check_dataset(dataset)` | Validates a dataset |
+| `TurkishTTS.settings()` | Returns the active settings |
+| `TurkishTTS.reload_settings()` | Reads the settings again |
+| `tts.info()` | Loaded model and active settings |
 | `tts.sample_rate` | 48000 |
 
-## Ses klonlama
-
-Bir referans kayıt verip metni o sesle söyletebilirsiniz. Transkript gerekmez:
+The model loads on the first `TurkishTTS()` call; keep the object and reuse it.
 
 ```python
-tts.clone_to_file("Merhaba, nasılsınız?", "ornek.wav", "klon.wav")
+tts = TurkishTTS(model_path="runs/my-voice")   # your own fine-tune
+tts = TurkishTTS(device="cuda:1")
+```
 
-# Her çağrıda ses seçmek
-tts.save("Merhaba.", "out.wav", voice="ornek.wav")
+## Voice cloning
 
-# voices/ dizinindeki sesleri isimle kullanmak
+> **Known issue:** the calls below do not reliably reproduce the reference voice right now.
+> In our test, a female reference produced a male voice. Details and measurements:
+> [#3](https://github.com/Boran-Sert/Turkish-TTS/issues/3).
+
+To speak a text in the voice of a reference recording:
+
+```python
+tts.clone_to_file("Merhaba, nasılsınız?", "sample.wav", "clone.wav")
+
+# Pick a voice per call
+tts.save("Merhaba.", "out.wav", voice="sample.wav")
+
+# Use the voices in the voices/ directory by name
 for voice in TurkishTTS.list_voices():
     print(voice.name, voice.has_transcript)
 
 tts.save("Merhaba.", "out.wav", voice="kadın")
 
-# Varsayılan ses olarak sabitlemek
+# Set a default voice
 tts = TurkishTTS(voice="kadın")
 ```
 
-Ses havuzu `voices_dir` ayarıyla belirlenir (varsayılan `voices/`). Bir `ornek.wav`
-koyduğunuzda `voice="ornek"` olarak kullanılabilir hale gelir. Yanındaki `ornek.txt`
-varsa transkript olarak okunur, ama klonlama **varsayılan olarak transkript
-kullanmaz** — yalnızca ses tınısını taklit eder. Transkripti de kullanan "devam modu"
-ancak metin gerçekten o kaydın dökümüyse doğru çalışır.
+The `voices_dir` setting selects the directory (default `voices/`). Drop in a `sample.wav` and
+it becomes available as `voice="sample"`. A `sample.txt` next to it is read as the transcript,
+but cloning **does not use the transcript by default**; it only imitates the timbre. The
+continuation mode, which also uses the transcript, only works when the text really is the
+transcript of that recording.
 
-Model ilk `TurkishTTS()` çağrısında yüklenir; nesneyi saklayıp yeniden kullanın.
-
-```python
-tts = TurkishTTS(model_path="runs/benim-sesim")   # kendi ince ayarınız
-tts = TurkishTTS(device="cuda:1")
-```
-
-## Servis olarak
+## Use as a server
 
 ```bash
 turkish-tts-server          # 0.0.0.0:8000
 ```
 
-`TTS_HOST` ve `TTS_PORT` ile adresi değiştirebilirsiniz. `http://localhost:8000/` basit bir
-demo sayfası açar.
+Change the address with `TTS_HOST` and `TTS_PORT`. `http://localhost:8000/` opens a simple demo
+page.
 
-| Yol | Ne yapar |
+| Path | What it does |
 |---|---|
-| `GET /health` | Canlılık. Model yüklenirken de anında cevap verir |
-| `GET /ready` | Hazırlık. Havuz yüklenene kadar 503 |
-| `POST /v1/tts` | Metni sentezler, tam WAV döner |
-| `POST /v1/tts/stream` | WAV başlığı, ardından üretildikçe PCM16 akışı |
-| `WS /v1/tts/stream` | JSON kontrol çerçeveleri + ikili ses çerçeveleri, çok istekli |
-| `GET /v1/voices` | Klonlama için kullanılabilir sesleri listeler |
+| `GET /health` | Liveness. Answers immediately, even while the model loads |
+| `GET /ready` | Readiness. Returns 503 until the pool is loaded |
+| `POST /v1/tts` | Synthesizes the text and returns a complete WAV |
+| `POST /v1/tts/stream` | WAV header, then PCM16 as it is generated |
+| `WS /v1/tts/stream` | JSON control frames + binary audio frames, many requests per connection |
+| `GET /v1/voices` | Lists the voices available for cloning |
 
 ```bash
 curl -X POST localhost:8000/v1/tts \
@@ -162,17 +222,18 @@ curl -X POST localhost:8000/v1/tts \
   -d '{"text":"Merhaba dünya."}' -o out.wav
 ```
 
-Protokolün tamamı, olay çerçeveleri ve C#/Java/Python/JavaScript istemci örnekleri:
-[API_INTEGRATION_GUIDE.md](API_INTEGRATION_GUIDE.md).
+The full protocol, event frames, and C#/Java/Python/JavaScript client examples (in Turkish):
+[API_INTEGRATION_GUIDE.md](https://github.com/Boran-Sert/Turkish-TTS/blob/main/API_INTEGRATION_GUIDE.md).
 
-Havuştaki bütün modeller meşgulse istek beklemez: HTTP **503**, WebSocket **1013** ile
-kapanır. Eşik `pool_acquire_timeout_s`.
+When every model in the pool stays busy, the request is rejected: HTTP returns **503** and the
+WebSocket closes with **1013**. The threshold is `pool_acquire_timeout_s`.
 
-## Yapılandırma
+## Configuration
 
-Öncelik sırası: **ortam değişkeni > JSON dosyası > varsayılan.**
+Precedence: **environment variable > JSON file > default.**
 
-Ortam değişkenleri `TTS_<BÖLÜM>_<ALAN>` kalıbında. Liste ve sayı değerleri JSON olarak yazılır:
+Environment variables follow the pattern `TTS_<SECTION>_<FIELD>`. Lists and numbers are written
+as JSON:
 
 ```bash
 export TTS_MODEL_CFG_VALUE=2.0
@@ -181,88 +242,86 @@ export TTS_SYSTEM_VOXCPM_GPU_IDS="[0,1]"
 export TTS_LOG_LEVEL=DEBUG
 ```
 
-JSON dosyası çalışma dizinindeki `tts_config.json`'dır; başka bir yol için `TTS_CONFIG_FILE`.
+The JSON file is `tts_config.json` in the working directory; use `TTS_CONFIG_FILE` for another
+path.
 
-| Ayar | Varsayılan | Ne işe yarar |
+| Setting | Default | Purpose |
 |---|---|---|
-| `model.model_path` | `./Trendyol-TTS` | Yerel dizin veya HF repo id'si |
-| `model.inference_timesteps` | `8` | Difüzyon adımı. Artırmak kaliteyi ve maliyeti büyütür |
-| `model.max_length` | `4096` | KV penceresi. Küçültmek adım maliyetini düşürür; üretim sınırının (4096) altına inmek riskli |
-| `model.cfg_value` | `2.0` | Yönlendirme gücü. Model kartının önerdiği değer; büyütmek hızı değiştirmez |
-| `streaming.chunk_duration_ms` | `200` | İlk sese kadar süreyi doğrudan belirler |
-| `text_processing.min_chars` | `30` | Bu uzunluğun altındaki parçalar sonraki cümleye eklenir |
-| `voices_dir` | `voices` | Klonlama için referans seslerin okunduğu dizin |
-| `system.voxcpm_gpu_ids` | `[0]` | Her GPU için bir model örneği yüklenir |
-| `system.use_torch_compile` | `true` | `torch.compile`. Triton yoksa sessizce atlanır |
-| `system.pool_acquire_timeout_s` | `30` | Bu sürede GPU boşalmazsa 503 |
-| `system.ws_idle_timeout_s` | `300` | Mesaj gelmeyen WebSocket bu sürede kapanır |
-| `api.cors_allowed_origins` | `["*"]` | Üretimde daraltın |
+| `model.model_path` | `./Trendyol-TTS` | Local directory or HF repo id. Without the repo's config file: `Trendyol/Trendyol-TTS` |
+| `model.inference_timesteps` | `8` | Diffusion steps. More steps raise quality and cost |
+| `model.max_length` | `4096` | KV window. Smaller lowers the cost per step; going below the generation limit (4096) is risky |
+| `model.cfg_value` | `2.0` | Guidance strength, as recommended by the model card; raising it does not change speed |
+| `streaming.chunk_duration_ms` | `200` | Directly sets the time to first audio |
+| `text_processing.min_chars` | `30` | Shorter pieces are joined to the next sentence |
+| `voices_dir` | `voices` | Directory of reference voices for cloning |
+| `system.voxcpm_gpu_ids` | `[0]` | One model instance is loaded per GPU |
+| `system.use_torch_compile` | `true` | `torch.compile`. Skipped silently when triton is missing |
+| `system.pool_acquire_timeout_s` | `30` | Returns 503 if no GPU frees up in this time |
+| `system.ws_idle_timeout_s` | `300` | A WebSocket with no messages closes after this time |
+| `api.cors_allowed_origins` | `["*"]` | Narrow this in production |
 
-Tablodaki değerler depodaki `tts_config.json` ile gelen değerlerdir ve
-`benchmarks/` altındaki ölçümlerle seçilmiştir. `use_torch_compile` triton kurulu
-olmayan ortamlarda sessizce etkisiz kalır. Kendi donanımınızda `benchmarks/bench.py`
-ile ölçmeden değiştirmeyin.
+These are the values in the repo's `tts_config.json`, chosen from the measurements under
+`benchmarks/`. Do not change them without measuring on your own hardware with
+`benchmarks/bench.py`.
 
-Ayarlar import anında okunur; değişiklik yeniden başlatma gerektirir.
+Settings are read at import time; changes require a restart.
 
-## İnce ayar
+## Fine-tuning
 
-Trendyol'un ağırlıkları **zaten** genel Türkçe için ince ayarlı (20+ saat özel veri,
-`Trendyol-TTS/merge_manifest.json`). Kendi ince ayarınız belirli bir **konuşmacı sesi**,
-alan terminolojisi veya ton için anlam kazanır; genel Türkçe kalitesi için tekrar etmeye
-gerek yok.
+Trendyol's weights are **already** fine-tuned for general Turkish (20+ hours of private data,
+`Trendyol-TTS/merge_manifest.json`). Your own fine-tune makes sense for a specific **speaker**,
+domain vocabulary, or tone; you do not need to repeat it for general Turkish quality.
 
-Veri seti satır başına bir JSON nesnesi (`examples/train_data_example.jsonl`):
+A dataset has one JSON object per line (`examples/train_data_example.jsonl`):
 
 ```json
 {"audio": "data/0001.wav", "text": "Merhaba, bugün nasılsınız?"}
 {"audio": "data/0002.wav", "text": "Siparişiniz kargoya verildi.", "duration": 2.8}
 ```
 
-`duration` isteğe bağlıdır; verirseniz filtreleme sırasında ses dosyası açılmaz.
+`duration` is optional; if present, the audio file is not opened during filtering.
 
 ```python
 from turkish_tts import TurkishTTS, check_dataset
 
-check_dataset("data/train.jsonl")        # önce doğrula: eksik wav, boş metin, süre
+check_dataset("data/train.jsonl")        # validate first: missing wavs, empty text, duration
 
 TurkishTTS.finetune(
     "data/train.jsonl",
-    "runs/benim-sesim",
+    "runs/my-voice",
     val_dataset="data/val.jsonl",
     steps=2000,
     lora_rank=64,
 )
 
-tts = TurkishTTS(model_path="runs/benim-sesim")
+tts = TurkishTTS(model_path="runs/my-voice")
 ```
 
-`dry_run=True` verirseniz yalnızca veri seti doğrulanır, eğitim başlamaz. Varsayılanların
-tamamı ve anlamları `FinetuneConfig` içinde; hepsi anahtar kelimeyle geçilebilir
-(`learning_rate`, `batch_size`, `grad_accum_steps`, `lora_alpha`, `lora_target_dit`, ...).
-Varsayılanlar Trendyol'un kullandığı değerlerdir. Eğitim bitince çıktı dizinine, hangi
-veriden ve hangi ayarlarla üretildiğini kaydeden `finetune_manifest.json` yazılır.
+With `dry_run=True` only the dataset is validated and training does not start. All defaults and
+their meanings are in `FinetuneConfig`, and each can be passed as a keyword (`learning_rate`,
+`batch_size`, `grad_accum_steps`, `lora_alpha`, `lora_target_dit`, ...). The defaults are the
+values Trendyol used. When training ends, a `finetune_manifest.json` recording the data and
+settings is written to the output directory.
 
-İnce ayar `turkish-tts[finetune]` extra'sını gerektirir.
+Fine-tuning needs the `turkish-tts[finetune]` extra.
 
-## Nasıl çalışır
+## How it works
 
 ```
-istek -> VoxCPMPool.acquire()              GPU başına bir model örneği, timeout'lu kiralama
-      -> sentence_source(text)             sayı ve kısaltmaları yazıya çevirme, cümlelere bölme
-      -> generate_stream_from_text_source  cümle cümle üretim
-      -> AudioChunk akışı                  PCM16-LE, 48 kHz
+request -> VoxCPMPool.acquire()              one model instance per GPU, leased with a timeout
+        -> sentence_source(text)             spells out numbers and abbreviations, splits sentences
+        -> generate_stream_from_text_source  generates sentence by sentence
+        -> AudioChunk stream                 PCM16-LE, 48 kHz
 ```
 
-Model örnekleri `acquire()` bağlamını **çağıran** tutar; ses üreticisinin içinde değil. Bu
-yüzden istemci akışın ortasında koparsa model havuza her durumda geri döner. Eşzamanlılık
-GPU sayısıyla sınırlıdır: VoxCPM2 toplu işlemeyi (batching) desteklemiyor, bir model aynı
-anda bir istek üretir.
+The **caller** holds the `acquire()` context, not the audio generator. If a client disconnects
+mid-stream, the model always returns to the pool. Concurrency is limited by the number of GPUs:
+VoxCPM2 does not support batching, so one model serves one request at a time.
 
-Gecikmenin büyük kısmı iki yerden gelir: `chunk_duration_ms` (ilk ses paketi için
-biriktirilen süre) ve `inference_timesteps` × `cfg_value` (adım başına difüzyon maliyeti).
+Most of the latency comes from two places: `chunk_duration_ms` (audio buffered for the first
+packet) and `inference_timesteps` × `cfg_value` (diffusion cost per step).
 
-## Ölçüm
+## Benchmarking
 
 ```bash
 turkish-tts-server &
@@ -270,51 +329,48 @@ python benchmarks/bench.py --concurrency 1,2,4 --out benchmarks/baseline.json
 python benchmarks/bench.py --compare benchmarks/baseline.json
 ```
 
-TTFB (ilk sese kadar süre), RTF, p50/p95, verim ve tepe VRAM raporlanır. Rapora o anki
-ayarlar da gömülür, çünkü sayılar ayarlar bilinmeden karşılaştırılamaz.
+It reports TTFB (time to first audio), RTF, p50/p95, throughput, and peak VRAM. The active
+settings are stored in the report, because numbers cannot be compared without them.
 
-`benchmarks/before_optimization.json` ayar denemelerinden önceki durumu tutuyor; aradaki
-fark `--compare` ile görülebilir (TTFB −%88, RTF −%50).
+`benchmarks/before_optimization.json` holds the state before tuning; `--compare` shows the
+difference (TTFB −88%, RTF −50%).
 
-## Bilinen sınırlar
+## Known limits
 
-- **Toplu işleme yok.** Eşzamanlı kapasite GPU sayısı kadardır. Çok kiracılı yük için
-  upstream'in işaret ettiği vLLM-Omni / Nano-vLLM runtime'ları değerlendirilmeli.
-- **Kimlik doğrulama yok.** Servisi doğrudan internete açmayın; önüne bir ağ geçidi koyun.
-- **Kuantizasyon yok.** GGUF/ONNX varyantları yalnızca harici projelerde mevcut.
-- **Metin okuma:** tutar, yüzde, tarih, saat, sıra sayısı ve yaygın kısaltmalar yazıya
-  çevrilir (`src/turkish_tts/text.py`). Roma rakamları ve ölçü birimleri çevrilmez.
-  Listede olmayan bir kısaltmanın noktası cümle sonu sayılır; aynısı büyük harfli ve
-  listede olmayan bir kelimeden önceki sıra sayısı (`3. Selim`) için de geçerlidir.
+- **No batching.** Concurrent capacity equals the number of GPUs. For multi-tenant load,
+  consider the vLLM-Omni / Nano-vLLM runtimes that upstream points to.
+- **No authentication.** Do not expose the server directly to the internet; put a gateway in
+  front of it.
+- **No quantization.** GGUF/ONNX variants exist only in external projects.
+- **Voice cloning** does not reliably follow the reference:
+  [#3](https://github.com/Boran-Sert/Turkish-TTS/issues/3).
+- **Text reading:** amounts, percentages, dates, times, ordinals, and common abbreviations are
+  spelled out (`src/turkish_tts/text.py`). Roman numerals and units of measure are not. The
+  period of an unlisted abbreviation counts as a sentence end; so does the period of an ordinal
+  before an unlisted capitalized word (`3. Selim`).
 
-## Katkı
+## Contributing
 
-Geliştirme ortamı kurulumu, kod kuralları, commit biçimi ve yayın akışı:
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Development setup, code rules, commit format, and the release flow (in Turkish):
+[CONTRIBUTING.md](https://github.com/Boran-Sert/Turkish-TTS/blob/main/CONTRIBUTING.md). Issues and pull requests in English are welcome.
 
-## Lisans
+## License
 
-Projenin kendi kodu Apache-2.0 ([LICENSE](LICENSE)). Vendor'lanmış VoxCPM de Apache-2.0,
-Trendyol ağırlıkları MIT olarak etiketli. Üçüncü taraf bileşenlerin tamamı, yapılan
-değişiklikler ve dikkat edilmesi gereken kısıtlar: [LICENSE-NOTICE.md](LICENSE-NOTICE.md).
+The project's own code is Apache-2.0 ([LICENSE](https://github.com/Boran-Sert/Turkish-TTS/blob/main/LICENSE)). The vendored VoxCPM is also
+Apache-2.0, and Trendyol's weights are labeled MIT. All third-party components, the changes made
+to them, and the restrictions to note: [LICENSE-NOTICE.md](https://github.com/Boran-Sert/Turkish-TTS/blob/main/LICENSE-NOTICE.md).
 
-Ağırlıkların eğitim verisi özeldir; Trendyol'un model kartı kullanım sorumluluğunu
-geliştiriciye bırakıyor. Ses taklidi, izinsiz klonlama ve dolandırıcılık amaçlı kullanım
-model kartında açıkça yasaklanmıştır.
+The weights were trained on private data; Trendyol's model card leaves responsibility for use to
+the developer. The model card explicitly prohibits impersonation, unauthorized cloning, and
+fraud.
 
 ---
 
-## Son bir not
+## A final note
 
-Açık olayım: burası benim asıl odaklandığım proje değil. Bunu, Türkçe için gerçekten iyi
-çalışan ve üstüne rahatça bir şeyler kurulabilen bir TTS zemini olsun diye yazdım. Türk
-geliştiricilerin elinin altında böyle bir şey bulunsun istedim.
+To be open about it: this is not my main project. I wrote it to give Turkish a TTS base that
+really works and is easy to build on.
 
-Ayırabildiğim zaman sınırlı. Elimden geldiğince ilgileniyorum, ama tek başıma
-büyütebileceğim bir iş değil. Burada sizin yardımınıza ihtiyacım var: bir hata
-bulduysanız, eksik gördüğünüz bir yer varsa ya da "şurası daha iyi olabilirdi"
-dediyseniz, o katkıyı bekliyorum. Küçük bir PR, açılmış bir issue, hatta bir öneri bile
-projeyi ileri taşıyor.
-
-Türk yazılım topluluğuna beraber bir şey bırakalım istiyorum. Proje işinize yaradıysa,
-küçük de olsa desteğinizi esirgemeyin.
+My time is limited and I cannot grow this alone. If you find a bug, spot something missing, or
+think a part could be better, I would love your contribution. A small PR, an issue, or even a
+suggestion moves the project forward.
