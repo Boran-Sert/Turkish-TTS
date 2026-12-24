@@ -3651,7 +3651,7 @@ wheels = [
 
 [[package]]
 name = "turkish-tts"
-version = "0.0.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "einops" },
@@ -3704,7 +3704,7 @@ requires-dist = [
     { name = "safetensors" },
     { name = "scipy" },
     { name = "tensorboardx", marker = "extra == 'finetune'" },
-    { name = "torch", specifier = ">=2.5.0" },
+    { name = "torch", specifier = ">=2.5.0,<2.16" },
     { name = "torchaudio", specifier = ">=2.5.0" },
     { name = "tqdm" },
     { name = "transformers", specifier = ">=4.36.2" },
