@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v1.1.0 (2026-12-24)
+
+### Bug Fixes
+
+- Torch 2.16 ile açılmayan kurulumu düzelt
+  ([`f72820c`](https://github.com/Boran-Sert/Turkish-TTS/commit/f72820ce98a7bfb2daff2fcdb1e3182dc7e1900b))
+
+### Continuous Integration
+
+- Paket ve sürüm kontrollerini düzelt
+  ([`471719b`](https://github.com/Boran-Sert/Turkish-TTS/commit/471719b082b28ae396ebc8ffafd40c84303a1e66))
+
+### Features
+
+- Sayı, tarih, tutar ve kısaltmaları okunduğu gibi seslendir
+  ([`77861ed`](https://github.com/Boran-Sert/Turkish-TTS/commit/77861ed4e5505c0d69614fcccbb0a423e6e5c4e5))
+
+
 ## v1.0.0 (2026-10-09)
 
 - Initial Release
