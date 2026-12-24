@@ -53,6 +53,7 @@ jobs:
       # Araci izole calistiriyoruz; paketin kendi bagimliliklari kirlenmesin.
       - name: semantic-release understands the configuration
         run: |
+          git checkout -B main
           uv tool run --from 'python-semantic-release>=10,<11' semantic-release --noop version --print
 
   wheel:
@@ -73,14 +74,12 @@ jobs:
       - name: Install the wheel in a clean environment
         run: |
           uv venv /tmp/wheelcheck
-          VIRTUAL_ENV=/tmp/wheelcheck uv pip install torch torchaudio \
-            --index-url https://download.pytorch.org/whl/cpu
-          VIRTUAL_ENV=/tmp/wheelcheck uv pip install dist/*.whl
+          VIRTUAL_ENV=/tmp/wheelcheck uv pip install --torch-backend=cpu dist/*.whl
 
       # Cekirdek kurulum egitim bagimliliklarini istemeden calismali.
       - name: Check the base install
         run: |
-          VIRTUAL_ENV=/tmp/wheelcheck uv run python -c "
+          /tmp/wheelcheck/bin/python -c "
           import turkish_tts
           from turkish_tts import TurkishTTS
           import importlib.resources as r
@@ -91,8 +90,8 @@ jobs:
 
       - name: Check the finetune extra
         run: |
-          VIRTUAL_ENV=/tmp/wheelcheck uv pip install "$(ls dist/*.whl)[finetune]"
-          VIRTUAL_ENV=/tmp/wheelcheck uv run python -c "
+          VIRTUAL_ENV=/tmp/wheelcheck uv pip install --torch-backend=cpu "$(ls dist/*.whl)[finetune]"
+          /tmp/wheelcheck/bin/python -c "
           import turkish_tts._vendor.voxcpm.training.validate as v
           from turkish_tts.finetune import FinetuneConfig
           assert FinetuneConfig(dataset='d', output_dir='o').lora_rank == 64
