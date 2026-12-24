@@ -52,7 +52,8 @@ https://github.com/user-attachments/assets/2f586461-df21-4513-a9a4-8e294d085a94
 </tr>
 </table>
 
-<sub>* Made from a 4-second recording in continuation mode, which <code>tts.clone()</code> does not
+<sub>Players start muted; click the speaker icon to hear them.<br>
+* Made from a 4-second recording in continuation mode, which <code>tts.clone()</code> does not
 expose yet: <a href="https://github.com/Boran-Sert/Turkish-TTS/issues/3">#3</a>.</sub>
 
 ```bash

@@ -52,7 +52,8 @@ https://github.com/user-attachments/assets/2f586461-df21-4513-a9a4-8e294d085a94
 </tr>
 </table>
 
-<sub>* 4 saniyelik kayıttan, devam moduyla üretildi. Bu mod henüz <code>tts.clone()</code> ile
+<sub>Oynatıcılar sessiz başlar; duymak için hoparlör simgesine tıklayın.<br>
+* 4 saniyelik kayıttan, devam moduyla üretildi. Bu mod henüz <code>tts.clone()</code> ile
 kullanılamıyor: <a href="https://github.com/Boran-Sert/Turkish-TTS/issues/3">#3</a>.</sub>
 
 ```bash
