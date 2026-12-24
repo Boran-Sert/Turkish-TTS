@@ -80,6 +80,9 @@ tag_format = "v{version}"
 major_on_zero = true
 allow_zero_version = true
 
+[tool.semantic_release.remote]
+ignore_token_for_push = true
+
 [tool.semantic_release.branches.main]
 match = "main"
 

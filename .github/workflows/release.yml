@@ -52,18 +52,27 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       # Dal is akisi sirasinda guncellenmis olabilir.
       - name: Pin to the triggering commit
         run: git reset --hard ${{ github.sha }}
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Docker'daki hazir action deploy key'i goremiyor; araci dogrudan calistiriyoruz.
       - name: Semantic version release
         id: release
-        uses: python-semantic-release/python-semantic-release@v10.7.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          git_committer_name: github-actions
-          git_committer_email: actions@users.noreply.github.com
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_COMMIT_AUTHOR: github-actions <actions@users.noreply.github.com>
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          pip install python-semantic-release==10.7.0
+          semantic-release version
 
       - name: Upload assets to the GitHub release
         uses: python-semantic-release/publish-action@v10.7.0
