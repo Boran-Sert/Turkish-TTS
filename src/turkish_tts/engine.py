@@ -130,12 +130,18 @@ def sentence_source(text: str) -> StreamingTextSource:
     return source
 
 
-def prompt_arguments(voice: Optional[Voice], continuation: bool = False) -> dict:
+def prompt_arguments(voice: Optional[Voice]) -> dict:
     """Builds the model's prompt arguments for a voice, keeping it stable across sentences."""
     if voice is None:
         return {}
 
-    if continuation and settings.streaming.lookbehind_mode == "strict":
+    continuation = voice.has_transcript
+    if not continuation:
+        logger.warning(
+            f"'{voice.name}' sesinin dökümü yok; çıktı referans sese benzemeyebilir. "
+            "Kaydın yanına aynı adla bir .txt dökümü ekleyin."
+        )
+    elif settings.streaming.lookbehind_mode == "strict":
         logger.warning(
             "lookbehind_mode='strict' devam modundaki sesi ilk cumleden sonra bozar; "
             "referans moduna dusuluyor."

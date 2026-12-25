@@ -53,8 +53,7 @@ https://github.com/user-attachments/assets/2f586461-df21-4513-a9a4-8e294d085a94
 </table>
 
 <sub>Oynatıcılar sessiz başlar; duymak için hoparlör simgesine tıklayın.<br>
-* 4 saniyelik kayıttan, devam moduyla üretildi. Bu mod henüz <code>tts.clone()</code> ile
-kullanılamıyor: <a href="https://github.com/Boran-Sert/Turkish-TTS/issues/3">#3</a>.</sub>
+* 4 saniyelik kayıt ve dökümüyle üretildi.</sub>
 
 ```bash
 uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
@@ -161,9 +160,9 @@ Tamamı:
 
 ## Ses klonlama
 
-> **Bilinen sorun:** Aşağıdaki çağrılar şu an referans sesi güvenilir biçimde taklit etmiyor.
-> Kadın sesi referansıyla yapılan denemede çıktı erkek sesi oldu. Ayrıntı ve ölçümler:
-> [#3](https://github.com/Boran-Sert/Turkish-TTS/issues/3).
+> **Bilinen sorun:** Trendyol ağırlıkları, döküm verilmediğinde referans sesi taklit etmiyor.
+> Kaydın yanına `.txt` dökümünü koyun. Ayrıntı ve ölçümler:
+> [#6](https://github.com/Boran-Sert/Turkish-TTS/issues/6).
 
 Bir referans kayıt verip metni o sesle söyletmek için:
 
@@ -185,9 +184,8 @@ tts = TurkishTTS(voice="kadın")
 
 Ses havuzu `voices_dir` ayarıyla belirlenir (varsayılan `voices/`). Bir `ornek.wav`
 koyduğunuzda `voice="ornek"` olarak kullanılabilir hale gelir. Yanındaki `ornek.txt`
-varsa transkript olarak okunur, ama klonlama **varsayılan olarak transkript
-kullanmaz** — yalnızca ses tınısını taklit eder. Transkripti de kullanan "devam modu"
-ancak metin gerçekten o kaydın dökümüyse doğru çalışır.
+varsa döküm olarak okunur ve klonlamada kullanılır. Metin o kaydın birebir dökümü
+olmalıdır; yanlış döküm çıktıyı bozabilir.
 
 Model ilk `TurkishTTS()` çağrısında yüklenir; nesneyi saklayıp yeniden kullanın.
 
