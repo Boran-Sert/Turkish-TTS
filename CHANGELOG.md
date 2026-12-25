@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.1.2 (2026-12-25)
+
+### Bug Fixes
+
+- Ses klonlama ve examples düzeltmeleri
+  ([`b838305`](https://github.com/Boran-Sert/Turkish-TTS/commit/b8383052840a03dc55bc3a8b096387aff9c779a1))
+
+
 ## v1.1.1 (2026-12-24)
 
 ### Continuous Integration
