@@ -53,8 +53,7 @@ https://github.com/user-attachments/assets/2f586461-df21-4513-a9a4-8e294d085a94
 </table>
 
 <sub>Players start muted; click the speaker icon to hear them.<br>
-* Made from a 4-second recording in continuation mode, which <code>tts.clone()</code> does not
-expose yet: <a href="https://github.com/Boran-Sert/Turkish-TTS/issues/3">#3</a>.</sub>
+* Made from a 4-second recording and its transcript.</sub>
 
 ```bash
 uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
@@ -171,9 +170,9 @@ tts = TurkishTTS(device="cuda:1")
 
 ## Voice cloning
 
-> **Known issue:** the calls below do not reliably reproduce the reference voice right now.
-> In our test, a female reference produced a male voice. Details and measurements:
-> [#3](https://github.com/Boran-Sert/Turkish-TTS/issues/3).
+> **Known issue:** without a transcript, the Trendyol weights do not reproduce the reference voice.
+> Put a `.txt` transcript next to the recording. Details and measurements:
+> [#6](https://github.com/Boran-Sert/Turkish-TTS/issues/6).
 
 To speak a text in the voice of a reference recording:
 
@@ -194,10 +193,9 @@ tts = TurkishTTS(voice="kadın")
 ```
 
 The `voices_dir` setting selects the directory (default `voices/`). Drop in a `sample.wav` and
-it becomes available as `voice="sample"`. A `sample.txt` next to it is read as the transcript,
-but cloning **does not use the transcript by default**; it only imitates the timbre. The
-continuation mode, which also uses the transcript, only works when the text really is the
-transcript of that recording.
+it becomes available as `voice="sample"`. A `sample.txt` next to it is read as the transcript
+and used for cloning. The text must be the exact transcript of that recording; a wrong one can
+degrade the output.
 
 ## Use as a server
 
@@ -343,8 +341,8 @@ difference (TTFB −88%, RTF −50%).
 - **No authentication.** Do not expose the server directly to the internet; put a gateway in
   front of it.
 - **No quantization.** GGUF/ONNX variants exist only in external projects.
-- **Voice cloning** does not reliably follow the reference:
-  [#3](https://github.com/Boran-Sert/Turkish-TTS/issues/3).
+- **Voice cloning** needs a transcript of the reference recording:
+  [#6](https://github.com/Boran-Sert/Turkish-TTS/issues/6).
 - **Text reading:** amounts, percentages, dates, times, ordinals, and common abbreviations are
   spelled out (`src/turkish_tts/text.py`). Roman numerals and units of measure are not. The
   period of an unlisted abbreviation counts as a sentence end; so does the period of an ordinal

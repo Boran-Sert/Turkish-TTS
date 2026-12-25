@@ -170,8 +170,8 @@ async def seslendir(text: str) -> bytes:
 asyncio.run(seslendir("Merhaba dünya."))
 ```
 
-Çalışan, hoparlörden çalan tam örnek: [`examples/client.py`](examples/client.py).
-`--play` için `pyaudio` gerekir, paketin bağımlılığı değildir.
+Sunucusuz, kütüphaneyi doğrudan çağıran örnek: [`examples/client.py`](examples/client.py).
+Hoparlörden çalmak için `pyaudio` gerekir, paketin bağımlılığı değildir.
 
 ### C# (.NET)
 
